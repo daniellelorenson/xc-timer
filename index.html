@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="XC Timer">
+<link rel="manifest" href="manifest.webmanifest">
+<title>XC Timer</title>
+<style>
+:root{--bg:#f3f4f6;--ink:#172033;--muted:#64748b;--line:#dbe1ea;--pink:#fce4ec;--pinkink:#8e244b;--blue:#dceafa;--blueink:#174c80;--green:#d8f0df;--greenink:#176638;--gold:#f3c969}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{background:#111827;color:white;padding:16px 16px 12px;position:sticky;top:0;z-index:5}
+h1{font-size:22px;margin:0}header p{margin:4px 0 0;color:#cbd5e1;font-size:12px}
+nav{display:flex;gap:8px;padding:10px;background:white;position:sticky;top:64px;z-index:4;overflow:auto;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;border:0;border-radius:999px;padding:10px 14px;background:#eef2f7;color:#334155;font-weight:700}
+nav button.active{background:#111827;color:white}
+main{padding:12px;max-width:900px;margin:auto}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+button,.btn{font:inherit;border:0;border-radius:11px;padding:11px 13px;font-weight:700;cursor:pointer}
+.primary{background:#187b45;color:white}.dark{background:#111827;color:white}.soft{background:#eef2f7;color:#263244}.danger{background:#fee2e2;color:#991b1b}.small{padding:7px 9px;font-size:13px}
+input,select,textarea{width:100%;font:inherit;border:1px solid #cbd5e1;border-radius:10px;padding:11px;background:white;color:var(--ink)}
+label{display:block;font-size:13px;font-weight:700;color:#475569;margin:9px 0 5px}
+.field{flex:1;min-width:130px}.clock{text-align:center;background:#f1f5f9;border-radius:13px;padding:14px;margin:8px 0 12px}
+.clock strong{display:block;font-size:34px;font-variant-numeric:tabular-nums;letter-spacing:1px}.clock span{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.08em}
+.start{width:100%;padding:15px;font-size:18px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:9px}.cols.single{grid-template-columns:1fr}.colhead{padding:10px;border-radius:11px;text-align:center;font-weight:800}
+.girlhead,.girl{background:var(--pink);color:var(--pinkink)}.boyhead,.boy{background:var(--blue);color:var(--blueink)}
+.athlete{width:100%;text-align:left;padding:11px;margin:5px 0;border:2px solid transparent;display:flex;flex-direction:column;gap:3px;min-height:58px}
+.athlete .name{font-weight:800;font-size:14px}.athlete .meta{font-size:11px;opacity:.8}
+.athlete.finished{background:var(--green);color:var(--greenink);border-color:#a7d9b5}
+.athlete.notready{background:#e5e7eb;color:#475569}
+.athlete:active{transform:scale(.985)}
+.finishedbox{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.finishedlist{display:grid;grid-template-columns:1fr 1fr;gap:7px}.finisheditem{background:var(--green);color:var(--greenink);border-radius:9px;padding:8px;font-size:12px}
+.pill{font-size:11px;border-radius:99px;padding:4px 8px;background:#e2e8f0;color:#334155;font-weight:800}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #edf0f4}
+.item:last-child{border:0}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
+.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#f1f5f9;padding:8px 10px;border-radius:10px;font-size:12px}
+.splitline{font-size:11px;opacity:.8}.empty{text-align:center;padding:20px;color:var(--muted)}
+.modalback{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;z-index:10}
+.modal{background:white;width:100%;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111827;color:white;padding:10px 14px;border-radius:99px;z-index:20;font-size:13px}
+@media(min-width:650px){main{padding:20px}.athlete .name{font-size:16px}.cols{gap:14px}}
+</style>
+</head>
+<body>
+<header><h1>XC Timer</h1><p>Cross-country meet timing · Saved on this device</p></header>
+<nav id="nav">
+<button data-tab="race" class="active">Race</button><button data-tab="meets">Meets</button><button data-tab="roster">Athletes</button><button data-tab="results">Results</button>
+</nav>
+<main>
+<section id="race" class="tab">
+<div id="raceSetup" class="panel">
+<h2>Choose a race</h2>
+<div class="field"><label>Meet</label><select id="meetSelect"></select></div>
+<div class="field"><label>Race group</label><select id="groupSelect"></select></div>
+<div class="row" style="margin-top:10px"><button class="primary" id="openRace">Open timing screen</button><button class="soft" id="newGroupQuick">＋ New race group</button></div>
+</div>
+<div id="timing" class="hidden">
+<div class="panel">
+<div class="row between"><div><h2 id="raceTitle">Race</h2><div class="muted" id="raceSub"></div></div><button class="soft small" id="backSetup">Change race</button></div>
+<div class="clock"><strong id="clock">00:00.00</strong><span>OFFICIAL RACE TIME</span></div>
+<button id="startRace" class="primary start">START RACE</button>
+<div class="row between" style="margin-top:10px"><div class="stats"><div class="stat" id="activeCount">0 running</div><div class="stat" id="finishCount">0 finished</div></div><button class="soft small" id="undo">↶ Undo last tap</button></div>
+</div>
+<div class="cols" id="activeColumns">
+<div id="girlsColumn"><div class="colhead girlhead">GIRLS <span id="girlCount"></span></div><div id="girlsActive"></div></div>
+<div id="boysColumn"><div class="colhead boyhead">BOYS <span id="boyCount"></span></div><div id="boysActive"></div></div>
+</div>
+<div class="panel finishedbox"><h3>FINISHED RUNNERS</h3><div class="finishedlist" id="finishedColumns"><div id="girlsFinishedColumn"><div class="colhead girlhead">GIRLS FINISHED</div><div id="girlsFinished"></div></div><div id="boysFinishedColumn"><div class="colhead boyhead">BOYS FINISHED</div><div id="boysFinished"></div></div></div></div>
+</div>
+</section>
+<section id="meets" class="tab hidden">
+<div class="panel"><h2>Meets</h2><div class="row"><div class="field"><label>New meet name</label><input id="meetName" placeholder="e.g. Monroe City Invitational"></div><button class="primary" id="addMeet">Add meet</button></div><div id="meetList"></div></div>
+<div class="panel"><h2>Race groups</h2><p class="muted">Create separate starts for middle school, high school, combined boys/girls, or any other grouping.</p>
+<label>Meet</label><select id="groupMeet"></select>
+<label>Race group name</label><input id="groupName" placeholder="e.g. Middle School Combined">
+<label>Split markers, in order</label><input id="splitMarkers" value="Mile 1, Mile 2, Finish" placeholder="Mile 1, Mile 2, Finish">
+<p class="muted">Enter markers separated by commas. The final marker should be Finish.</p>
+<button class="primary" id="addGroup">Create race group</button><div id="groupList"></div></div>
+</section>
+<section id="roster" class="tab hidden">
+<div class="panel"><h2>Permanent athlete roster</h2><p class="muted">Add athletes once, then select them for each meet. Inactive athletes remain in saved historical results.</p>
+<div class="row"><div class="field"><label>First name</label><input id="firstName" placeholder="First"></div><div class="field"><label>Last name</label><input id="lastName" placeholder="Last"></div></div>
+<div class="row"><div class="field"><label>Gender</label><select id="gender"><option value="F">Girl</option><option value="M">Boy</option></select></div><div class="field"><label>Team level</label><select id="level"><option>Middle School</option><option>High School</option></select></div><div class="field"><label>Grade (optional)</label><input id="grade" placeholder="e.g. 8"></div></div>
+<button class="primary" id="addAthlete" style="margin-top:12px">Add athlete</button><div id="athleteList"></div></div>
+</section>
+<section id="results" class="tab hidden">
+<div class="panel"><h2>Saved race results</h2><label>Meet</label><select id="resultsMeet"></select><div id="resultsList"></div><button class="dark" id="exportCsv">Export selected meet CSV</button></div>
+</section>
+</main>
+<div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
+<script>
+const KEY='xc_timer_data_v1';
+let data=load(), currentGroup=null, ticker=null, undoStack=[];
+function uid(){return Math.random().toString(36).slice(2,10)}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{meets:[],athletes:[],groups:[]}}catch(e){return {meets:[],athletes:[],groups:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(ms){if(ms==null)return '—';let cs=Math.floor(ms/10),h=Math.floor(cs/360000),m=Math.floor(cs/6000)%60,s=Math.floor(cs/100)%60,c=cs%100;return (h?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+String(c).padStart(2,'0')}
+function elapsed(g){return g.startedAt?Date.now()-g.startedAt:0}
+function meet(id){return data.meets.find(x=>x.id===id)}
+function group(id){return data.groups.find(x=>x.id===id)}
+function athlete(id){return data.athletes.find(x=>x.id===id)}
+function groupAthletes(g){return (g.athleteIds||[]).map(athlete).filter(Boolean)}
+function showToast(t){let e=document.getElementById('toast');e.textContent=t;e.classList.remove('hidden');setTimeout(()=>e.classList.add('hidden'),1800)}
+function switchTab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));document.getElementById(t).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));renderAll()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+function renderSelectors(){
+ let opts=data.meets.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
+ ['meetSelect','groupMeet','resultsMeet'].forEach(id=>{let e=document.getElementById(id),v=e.value;e.innerHTML=opts||'<option value="">No meets yet</option>';if([...e.options].some(o=>o.value===v))e.value=v});
+ let mid=document.getElementById('meetSelect').value;let gs=data.groups.filter(g=>g.meetId===mid);let ge=document.getElementById('groupSelect'),old=ge.value;ge.innerHTML=gs.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')||'<option value="">No race groups</option>';if(gs.some(g=>g.id===old))ge.value=old;
+}
+function renderMeetLists(){
+ document.getElementById('meetList').innerHTML=data.meets.map(m=>`<div class="item"><div><b>${esc(m.name)}</b><div class="muted">${data.groups.filter(g=>g.meetId===m.id).length} race groups</div></div><button class="danger small" onclick="deleteMeet('${m.id}')">Delete</button></div>`).join('')||'<div class="empty">No meets added yet.</div>';
+ document.getElementById('groupList').innerHTML=data.groups.map(g=>`<div class="item"><div><b>${esc(g.name)}</b><div class="muted">${esc(meet(g.meetId)?.name||'')} · ${(g.markers||[]).join(' / ')}</div></div><button class="soft small" onclick="editGroupRoster('${g.id}')">Select athletes</button></div>`).join('')||'<div class="empty">No race groups created yet.</div>';
+}
+function renderAthletes(){
+ document.getElementById('athleteList').innerHTML=data.athletes.slice().sort((a,b)=>(a.last+' '+a.first).localeCompare(b.last+' '+b.first)).map(a=>`<div class="item"><div><b>${esc(a.last)}, ${esc(a.first)}</b><div class="muted">${a.gender==='F'?'Girl':'Boy'} · ${esc(a.level)}${a.grade?' · Grade '+esc(a.grade):''}${a.active===false?' · Inactive':''}</div></div><div class="row"><button class="soft small" onclick="editAthlete('${a.id}')">Edit</button><button class="soft small" onclick="toggleAthlete('${a.id}')">${a.active===false?'Activate':'Deactivate'}</button></div></div>`).join('')||'<div class="empty">Your roster is empty. Add your first athlete above.</div>';
+}
+function renderRace(){
+ let g=group(currentGroup);if(!g)return;
+ document.getElementById('raceTitle').textContent=g.name;
+ document.getElementById('raceSub').textContent=(meet(g.meetId)?.name||'')+' · '+(g.markers||[]).join(' → ');
+ document.getElementById('clock').textContent=fmt(elapsed(g));
+ document.getElementById('startRace').textContent=g.startedAt?'RACE STARTED':'START RACE';
+ document.getElementById('startRace').disabled=!!g.startedAt;
+ let as=groupAthletes(g), active=as.filter(a=>!g.results?.[a.id]?.finishedAt), done=as.filter(a=>g.results?.[a.id]?.finishedAt);
+ document.getElementById('activeCount').textContent=active.length+' still running';
+ document.getElementById('finishCount').textContent=done.length+' finished';
+ let girls=active.filter(a=>a.gender==='F'),boys=active.filter(a=>a.gender==='M');
+ let hasGirls=as.some(a=>a.gender==='F'),hasBoys=as.some(a=>a.gender==='M');
+ document.getElementById('girlsColumn').classList.toggle('hidden',!hasGirls);document.getElementById('boysColumn').classList.toggle('hidden',!hasBoys);
+ document.getElementById('activeColumns').classList.toggle('single',hasGirls!==hasBoys);
+ document.getElementById('girlCount').textContent='('+girls.length+')';document.getElementById('boyCount').textContent='('+boys.length+')';
+ document.getElementById('girlsActive').innerHTML=girls.map(a=>athleteButton(a,g)).join('')||'<div class="empty">No girls running</div>';
+ document.getElementById('boysActive').innerHTML=boys.map(a=>athleteButton(a,g)).join('')||'<div class="empty">No boys running</div>';
+ document.getElementById('girlsFinishedColumn').classList.toggle('hidden',!hasGirls);document.getElementById('boysFinishedColumn').classList.toggle('hidden',!hasBoys);document.getElementById('finishedColumns').style.gridTemplateColumns=(hasGirls!==hasBoys)?'1fr':'1fr 1fr';
+ document.getElementById('girlsFinished').innerHTML=done.filter(a=>a.gender==='F').map(a=>finishedButton(a,g)).join('')||'<div class="empty">—</div>';
+ document.getElementById('boysFinished').innerHTML=done.filter(a=>a.gender==='M').map(a=>finishedButton(a,g)).join('')||'<div class="empty">—</div>'; 
+}
+function athleteButton(a,g){
+ let r=g.results?.[a.id]||{splits:[]},next=(r.splits||[]).length,marker=(g.markers||[])[next]||'Finish';
+ let cls=a.gender==='F'?'girl':'boy';
+ return `<button class="athlete ${cls}" onclick="recordTap('${a.id}')"><span class="name">${esc(a.first)} ${esc(a.last)}</span><span class="meta">${esc(marker)} · ${next} split${next===1?'':'s'} recorded</span></button>`;
+}
+function finishedButton(a,g){let r=g.results[a.id],t=r.finishedAt-g.startedAt;return `<div class="finisheditem"><b>${esc(a.first)} ${esc(a.last)}</b><br>${fmt(t)}</div>`}
+function renderResults(){
+ let mid=document.getElementById('resultsMeet').value;let gs=data.groups.filter(g=>g.meetId===mid);
+ document.getElementById('resultsList').innerHTML=gs.map(g=>{
+ let rows=groupAthletes(g).filter(a=>g.results?.[a.id]).map(a=>{let r=g.results[a.id];return `<div class="item"><div><b>${esc(a.last)}, ${esc(a.first)}</b><div class="muted">${a.gender==='F'?'Girls':'Boys'} · ${(r.splits||[]).map((s,i)=>esc(g.markers[i])+': '+fmt(s-g.startedAt)).join(' · ')}</div></div><b>${r.finishedAt?fmt(r.finishedAt-g.startedAt):'Still running'}</b></div>`}).join('');
+ return `<div style="margin-top:16px"><h3>${esc(g.name)}</h3>${rows||'<div class="empty">No recorded results.</div>'}</div>`;
+ }).join('')||'<div class="empty">No race groups for this meet yet.</div>';
+}
+function renderAll(){renderSelectors();renderMeetLists();renderAthletes();renderResults()}
+document.getElementById('addMeet').onclick=()=>{let n=document.getElementById('meetName').value.trim();if(!n)return showToast('Enter a meet name');data.meets.push({id:uid(),name:n,createdAt:Date.now()});document.getElementById('meetName').value='';save();renderAll();showToast('Meet added')};
+document.getElementById('addGroup').onclick=()=>{let mid=document.getElementById('groupMeet').value,n=document.getElementById('groupName').value.trim(),markers=document.getElementById('splitMarkers').value.split(',').map(x=>x.trim()).filter(Boolean);if(!mid||!n||!markers.length)return showToast('Choose a meet, name, and split markers');if(markers[markers.length-1].toLowerCase()!=='finish')markers.push('Finish');data.groups.push({id:uid(),meetId:mid,name:n,markers,athleteIds:[],startedAt:null,results:{}});document.getElementById('groupName').value='';save();renderAll();showToast('Race group created — select athletes')};
+document.getElementById('addAthlete').onclick=()=>{let first=document.getElementById('firstName').value.trim(),last=document.getElementById('lastName').value.trim();if(!first||!last)return showToast('Enter first and last name');data.athletes.push({id:uid(),first,last,gender:document.getElementById('gender').value,level:document.getElementById('level').value,grade:document.getElementById('grade').value.trim(),active:true});['firstName','lastName','grade'].forEach(x=>document.getElementById(x).value='');save();renderAll();showToast('Athlete added')};
+document.getElementById('openRace').onclick=()=>{currentGroup=document.getElementById('groupSelect').value;if(!currentGroup)return showToast('Create a race group first');document.getElementById('raceSetup').classList.add('hidden');document.getElementById('timing').classList.remove('hidden');renderRace()};
+document.getElementById('backSetup').onclick=()=>{document.getElementById('timing').classList.add('hidden');document.getElementById('raceSetup').classList.remove('hidden')};
+document.getElementById('newGroupQuick').onclick=()=>switchTab('meets');
+document.getElementById('startRace').onclick=()=>{let g=group(currentGroup);if(!g||g.startedAt)return;if(!g.athleteIds.length)return showToast('Select athletes before starting');if(!confirm('Start the official clock for '+g.name+'?'))return;g.startedAt=Date.now();save();renderRace();showToast('Race clock started')};
+function recordTap(id){
+ let g=group(currentGroup);if(!g?.startedAt)return showToast('Start the race clock first');
+ let a=athlete(id),r=g.results[id]||(g.results[id]={splits:[]});
+ if(r.finishedAt)return;
+ let markerIndex=r.splits.length,marker=g.markers[markerIndex]||'Finish',now=Date.now();
+ undoStack.push({groupId:g.id,athleteId:id,previous:JSON.parse(JSON.stringify(r))});
+ if(marker.toLowerCase()==='finish'||markerIndex>=g.markers.length-1){r.finishedAt=now;r.finishSplit=now;showToast(a.first+' '+a.last+' finished: '+fmt(now-g.startedAt))}
+ else{r.splits.push(now);showToast(a.first+' '+a.last+' · '+marker+' recorded')}
+ save();renderRace();
+}
+document.getElementById('undo').onclick=()=>{let u=undoStack.pop();if(!u)return showToast('Nothing to undo');let g=group(u.groupId);if(!g)return;g.results[u.athleteId]=u.previous;if(!u.previous.splits.length&&!u.previous.finishedAt)delete g.results[u.athleteId];save();renderRace();showToast('Last timing tap undone')};
+document.getElementById('resultsMeet').onchange=renderResults;
+document.getElementById('meetSelect').onchange=renderSelectors;
+document.getElementById('groupMeet').onchange=renderMeetLists;
+document.getElementById('exportCsv').onclick=()=>{
+ let mid=document.getElementById('resultsMeet').value,m=meet(mid);if(!m)return showToast('Choose a meet');
+ let lines=[['Meet','Race group','First name','Last name','Gender','Team','Split marker','Elapsed time','Finish time'].join(',')];
+ data.groups.filter(g=>g.meetId===mid).forEach(g=>groupAthletes(g).forEach(a=>{let r=g.results?.[a.id];if(!r)return;(r.splits||[]).forEach((s,i)=>lines.push([m.name,g.name,a.first,a.last,a.gender,a.level,g.markers[i],fmt(s-g.startedAt),r.finishedAt?fmt(r.finishedAt-g.startedAt):''].map(csv).join(',')));if(r.finishedAt)lines.push([m.name,g.name,a.first,a.last,a.gender,a.level,'Finish',fmt(r.finishedAt-g.startedAt),fmt(r.finishedAt-g.startedAt)].map(csv).join(','))}));
+ let blob=new Blob([lines.join('\\n')],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(m.name.replace(/[^a-z0-9]+/gi,'_')||'meet')+'_results.csv';a.click();URL.revokeObjectURL(url);
+};
+function csv(x){return '"'+String(x??'').replace(/"/g,'""')+'"'}
+function editAthlete(id){let a=athlete(id);let f=prompt('First name',a.first);if(f===null)return;let l=prompt('Last name',a.last);if(l===null)return;let g=prompt('Gender: F or M',a.gender);if(g===null)return;let level=prompt('Team level: Middle School or High School',a.level);if(level===null)return;a.first=f.trim()||a.first;a.last=l.trim()||a.last;a.gender=g.toUpperCase()==='M'?'M':'F';a.level=level;save();renderAll()}
+function toggleAthlete(id){let a=athlete(id);a.active=a.active===false;save();renderAll()}
+function deleteMeet(id){if(!confirm('Delete this meet and all of its race groups/results?'))return;data.meets=data.meets.filter(m=>m.id!==id);data.groups=data.groups.filter(g=>g.meetId!==id);save();renderAll()}
+function editGroupRoster(id){
+ let g=group(id),active=data.athletes.filter(a=>a.active!==false).sort((a,b)=>(a.last+' '+a.first).localeCompare(b.last+' '+b.first));
+ let html=`<div class="modalback" id="rosterModal"><div class="modal"><div class="row between"><h2>Select athletes</h2><button class="soft small" onclick="closeModal()">Close</button></div><p class="muted">${esc(g.name)} · Check the athletes running this race.</p><input id="rosterSearch" placeholder="Search names..." oninput="filterRoster()"><div id="rosterChoices">${active.map(a=>rosterChoice(a,g)).join('')}</div><button class="primary start" onclick="saveRoster('${id}')">Save race roster</button></div></div>`;
+ document.getElementById('modalRoot').innerHTML=html;
+}
+function rosterChoice(a,g){return `<label class="item" style="display:flex;align-items:center;gap:10px"><input type="checkbox" value="${a.id}" ${g.athleteIds.includes(a.id)?'checked':''} style="width:20px;height:20px"><span>${esc(a.last)}, ${esc(a.first)} <span class="muted">· ${a.gender==='F'?'Girl':'Boy'} · ${esc(a.level)}</span></span></label>`}
+function filterRoster(){let q=document.getElementById('rosterSearch').value.toLowerCase();document.querySelectorAll('#rosterChoices label').forEach(x=>x.classList.toggle('hidden',!x.textContent.toLowerCase().includes(q)))}
+function saveRoster(id){let g=group(id);g.athleteIds=[...document.querySelectorAll('#rosterChoices input:checked')].map(x=>x.value);save();closeModal();renderAll();showToast(g.athleteIds.length+' athletes selected')}
+function closeModal(){document.getElementById('modalRoot').innerHTML=''}
+setInterval(()=>{if(currentGroup&&!document.getElementById('timing').classList.contains('hidden'))document.getElementById('clock').textContent=fmt(elapsed(group(currentGroup)))},100);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentGroup&&!document.getElementById('timing').classList.contains('hidden'))renderRace()});
+renderAll();
+</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
+</body></html>
