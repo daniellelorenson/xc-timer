@@ -200,6 +200,22 @@ document.getElementById('startRace').onclick=()=>{
  renderRace();
  showToast('Race clock started');
 };
+document.getElementById('stopRace').onclick=()=>{
+ let g=group(currentGroup);
+ if(!g||!g.startedAt)return;
+ if(g.pausedAt){
+  g.pausedMs=(g.pausedMs||0)+(Date.now()-g.pausedAt);
+  g.pausedAt=null;
+  save();
+  renderRace();
+  showToast('Race clock resumed');
+ }else{
+  g.pausedAt=Date.now();
+  save();
+  renderRace();
+  showToast('Race clock paused');
+ }
+};
   document.getElementById('resetRace').onclick=()=>{
  let g=group(currentGroup);
  if(!g)return;
