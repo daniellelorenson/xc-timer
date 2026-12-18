@@ -154,17 +154,33 @@ stop.textContent=g.pausedAt?'RESUME RACE':'STOP RACE';
  document.getElementById('boysFinished').innerHTML=done.filter(a=>a.gender==='M').map(a=>finishedButton(a,g)).join('')||'<div class="empty">—</div>'; 
 }
 function athleteButton(a,g){
- let r=g.results?.[a.id]||{splits:[]},next=(r.splits||[]).length,marker=(g.markers||[])[next]||'Finish';
+ let r=g.results?.[a.id]||{splits:[]};
+ let next=(r.splits||[]).length;
+ let marker=(g.markers||[])[next]||'Finish';
  let cls=a.gender==='F'?'girl':'boy';
+ let splitLines=(r.splits||[]).map((t,i)=>
+  `<span class="meta">${esc(g.markers[i]||'Split '+(i+1))}: ${fmt(t-g.startedAt)}</span>`
+ ).join('');
  return `<div style="display:flex;gap:6px;align-items:stretch;margin-bottom:6px">
- <button class="athlete ${cls}" style="flex:1;min-width:0;margin-bottom:0" onclick="recordTap('${a.id}')"><span class="name">${esc(a.first)} ${esc(a.last)}</span><span class="meta">${esc(marker)} · ${next} split${next===1?'':'s'} recorded</span></button>
+ <button class="athlete ${cls}" style="flex:1;min-width:0;margin-bottom:0" onclick="recordTap('${a.id}')">
+ <span class="name">${esc(a.first)} ${esc(a.last)}</span>
+ ${splitLines}
+ <span class="meta"><b>Next: ${esc(marker)}</b></span>
+ </button>
  <button class="soft small" onclick="editRunnerTimes('${a.id}')">Edit</button>
  </div>`;
 }
 function finishedButton(a,g){
  let r=g.results[a.id],t=r.finishedAt-g.startedAt;
+ let splitLines=(r.splits||[]).map((s,i)=>
+  `<div class="muted">${esc(g.markers[i]||'Split '+(i+1))}: ${fmt(s-g.startedAt)}</div>`
+ ).join('');
  return `<div class="finisheditem" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
- <div><b>${esc(a.first)} ${esc(a.last)}</b><br>${fmt(t)}</div>
+ <div>
+  <b>${esc(a.first)} ${esc(a.last)}</b>
+  ${splitLines}
+  <div class="muted"><b>Finish: ${fmt(t)}</b></div>
+ </div>
  <button class="soft small" onclick="editRunnerTimes('${a.id}')">Edit</button>
  </div>`;
 }
