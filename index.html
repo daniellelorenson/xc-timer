@@ -305,8 +305,7 @@ function updateClock(){
  clock.textContent=fmt(elapsed(g));
   clock.style.border='3px solid red';
 }
-setInterval(updateClock,50);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentGroup&&!document.getElementById('timing').classList.contains('hidden'))renderRace()});
-renderAll();
+setInterval(()=>{console.log('XC TIMER TICK',Date.now());updateClock()},1000);renderAll();
 </script>
 <script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
 </body></html>
