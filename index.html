@@ -167,11 +167,26 @@ document.getElementById('openRace').onclick=()=>{currentGroup=document.getElemen
 document.getElementById('backSetup').onclick=()=>{document.getElementById('timing').classList.add('hidden');document.getElementById('raceSetup').classList.remove('hidden')};
 document.getElementById('newGroupQuick').onclick=()=>switchTab('meets');
 document.getElementById('startRace').onclick=()=>{let g=group(currentGroup);if(!g||g.startedAt)return;if(!g.athleteIds.length)return showToast('Select athletes before starting');if(!confirm('Start the official clock for '+g.name+'?'))return;g.startedAt=Date.now();save();renderRace();showToast('Race clock started')};
-function recordTap(id){
+document.getElementById('stopRace').onclick=()=>{
+ let g=group(currentGroup);
+ if(!g||!g.startedAt)return;
+ if(g.pausedAt){
+  if(!confirm('Resume the race clock for '+g.name+'?'))return;
+  g.pausedMs=(g.pausedMs||0)+(Date.now()-g.pausedAt);
+  g.pausedAt=null;
+  save();renderRace();showToast('Race clock resumed');
+ }else{
+  if(!confirm('Stop the race clock for '+g.name+'? You can resume it if needed.'))return;
+  g.pausedAt=Date.now();
+  save();renderRace();showToast('Race clock paused');
+ }
+};
+ function recordTap(id){
  let g=group(currentGroup);if(!g?.startedAt)return showToast('Start the race clock first');
+if(g.pausedAt)return showToast('Resume the race clock before recording times');
  let a=athlete(id),r=g.results[id]||(g.results[id]={splits:[]});
  if(r.finishedAt)return;
- let markerIndex=r.splits.length,marker=g.markers[markerIndex]||'Finish',now=Date.now();
+ let markerIndex=r.splits.length,marker=g.markers[markerIndex]||'Finish',now=Date.now()-(g.pausedMs||0);
  undoStack.push({groupId:g.id,athleteId:id,previous:JSON.parse(JSON.stringify(r))});
  if(marker.toLowerCase()==='finish'||markerIndex>=g.markers.length-1){r.finishedAt=now;r.finishSplit=now;showToast(a.first+' '+a.last+' finished: '+fmt(now-g.startedAt))}
  else{r.splits.push(now);showToast(a.first+' '+a.last+' · '+marker+' recorded')}
