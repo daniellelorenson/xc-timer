@@ -156,15 +156,17 @@ stop.textContent=g.pausedAt?'RESUME RACE':'STOP RACE';
 function athleteButton(a,g){
  let r=g.results?.[a.id]||{splits:[]},next=(r.splits||[]).length,marker=(g.markers||[])[next]||'Finish';
  let cls=a.gender==='F'?'girl':'boy';
- return `<button class="athlete ${cls}" onclick="recordTap('${a.id}')"><span class="name">${esc(a.first)} ${esc(a.last)}</span><span class="meta">${esc(marker)} · ${next} split${next===1?'':'s'} recorded</span></button>`;
+ return `<div style="display:flex;gap:6px;align-items:stretch;margin-bottom:6px">
+ <button class="athlete ${cls}" style="flex:1;min-width:0;margin-bottom:0" onclick="recordTap('${a.id}')"><span class="name">${esc(a.first)} ${esc(a.last)}</span><span class="meta">${esc(marker)} · ${next} split${next===1?'':'s'} recorded</span></button>
+ <button class="soft small" onclick="editRunnerTimes('${a.id}')">Edit</button>
+ </div>`;
 }
-function finishedButton(a,g){let r=g.results[a.id],t=r.finishedAt-g.startedAt;return `<div class="finisheditem"><b>${esc(a.first)} ${esc(a.last)}</b><br>${fmt(t)}</div>`}
-function renderResults(){
- let mid=document.getElementById('resultsMeet').value;let gs=data.groups.filter(g=>g.meetId===mid);
- document.getElementById('resultsList').innerHTML=gs.map(g=>{
- let rows=groupAthletes(g).filter(a=>g.results?.[a.id]).map(a=>{let r=g.results[a.id];return `<div class="item"><div><b>${esc(a.last)}, ${esc(a.first)}</b><div class="muted">${a.gender==='F'?'Girls':'Boys'} · ${(r.splits||[]).map((s,i)=>esc(g.markers[i])+': '+fmt(s-g.startedAt)).join(' · ')}</div></div><b>${r.finishedAt?fmt(r.finishedAt-g.startedAt):'Still running'}</b></div>`}).join('');
- return `<div style="margin-top:16px"><h3>${esc(g.name)}</h3>${rows||'<div class="empty">No recorded results.</div>'}</div>`;
- }).join('')||'<div class="empty">No race groups for this meet yet.</div>';
+function finishedButton(a,g){
+ let r=g.results[a.id],t=r.finishedAt-g.startedAt;
+ return `<div class="finisheditem" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+ <div><b>${esc(a.first)} ${esc(a.last)}</b><br>${fmt(t)}</div>
+ <button class="soft small" onclick="editRunnerTimes('${a.id}')">Edit</button>
+ </div>`;
 }
 function renderAll(){renderSelectors();renderMeetLists();renderAthletes();renderResults()}
 document.getElementById('addMeet').onclick=()=>{let n=document.getElementById('meetName').value.trim();if(!n)return showToast('Enter a meet name');data.meets.push({id:uid(),name:n,createdAt:Date.now()});document.getElementById('meetName').value='';save();renderAll();showToast('Meet added')};
@@ -235,6 +237,67 @@ function rosterChoice(a,g){return `<label class="item" style="display:flex;align
 function filterRoster(){let q=document.getElementById('rosterSearch').value.toLowerCase();document.querySelectorAll('#rosterChoices label').forEach(x=>x.classList.toggle('hidden',!x.textContent.toLowerCase().includes(q)))}
 function saveRoster(id){let g=group(id);g.athleteIds=[...document.querySelectorAll('#rosterChoices input:checked')].map(x=>x.value);save();closeModal();renderAll();showToast(g.athleteIds.length+' athletes selected')}
 function closeModal(){document.getElementById('modalRoot').innerHTML=''}
+function editRunnerTimes(id){
+ let g=group(currentGroup),a=athlete(id);
+ if(!g||!a)return;
+ let r=g.results?.[id]||{splits:[]};
+ let elapsedTime=t=>t?fmt(t-g.startedAt):'';
+ let fields=(r.splits||[]).map((t,i)=>`
+  <div class="field">
+   <label>${esc(g.markers[i]||'Split '+(i+1))}</label>
+   <input id="editSplit${i}" value="${elapsedTime(t)}" placeholder="MM:SS.xx">
+  </div>`).join('');
+ let finish=r.finishedAt?`
+  <div class="field">
+   <label>Finish</label>
+   <input id="editFinish" value="${elapsedTime(r.finishedAt)}" placeholder="MM:SS.xx">
+  </div>`:'';
+ let html=`<div class="modalback"><div class="modal">
+  <div class="row between">
+   <h2>Edit Runner Times</h2>
+   <button class="soft small" onclick="closeModal()">Close</button>
+  </div>
+  <p>${esc(a.first)} ${esc(a.last)}</p>
+  ${fields}
+  ${finish}
+  <button class="primary start" onclick="saveRunnerTimes('${id}',${r.splits?.length||0},${!!r.finishedAt})">Save Changes</button>
+  <button class="soft start" onclick="closeModal()">Cancel</button>
+ </div></div>`;
+ document.getElementById('modalRoot').innerHTML=html;
+}
+function parseRaceTime(value){
+ let parts=value.trim().split(':');
+ if(parts.length!==2)return null;
+ let minutes=Number(parts[0]),seconds=Number(parts[1]);
+ if(!Number.isFinite(minutes)||!Number.isFinite(seconds)||minutes<0||seconds<0||seconds>=60)return null;
+ return (minutes*60+seconds)*1000;
+}
+function saveRunnerTimes(id,count,hasFinish){
+ let g=group(currentGroup),r=g.results[id];
+ let times=[];
+ for(let i=0;i<count;i++){
+  let value=document.getElementById('editSplit'+i).value;
+  let time=parseRaceTime(value);
+  if(time===null)return showToast('Check split '+(i+1)+' time format');
+  times.push(time);
+ }
+ let finish=null;
+ if(hasFinish){
+  finish=parseRaceTime(document.getElementById('editFinish').value);
+  if(finish===null)return showToast('Check finish time format');
+ }
+ let base=g.startedAt;
+ r.splits=times.map(t=>base+t);
+ if(hasFinish){
+  r.finishedAt=base+finish;
+  r.finishSplit=r.finishedAt;
+ }
+ save();
+ closeModal();
+ renderRace();
+ showToast('Runner times updated');
+}
+  
 setInterval(()=>{if(currentGroup&&!document.getElementById('timing').classList.contains('hidden'))document.getElementById('clock').textContent=fmt(elapsed(group(currentGroup)))},100);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentGroup&&!document.getElementById('timing').classList.contains('hidden'))renderRace()});
 renderAll();
