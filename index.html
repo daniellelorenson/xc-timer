@@ -192,8 +192,6 @@ document.getElementById('openRace').onclick=()=>{currentGroup=document.getElemen
 document.getElementById('backSetup').onclick=()=>{document.getElementById('timing').classList.add('hidden');document.getElementById('raceSetup').classList.remove('hidden')};
 document.getElementById('newGroupQuick').onclick=()=>switchTab('meets');
 }
-};
-
 document.getElementById('resetRace').onclick=()=>{
  let g=group(currentGroup);
  if(!g)return;
