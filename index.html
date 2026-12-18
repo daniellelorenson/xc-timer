@@ -66,8 +66,14 @@ label{display:block;font-size:13px;font-weight:700;color:#475569;margin:9px 0 5p
 <div class="clock"><strong id="clock">00:00.00</strong><span>OFFICIAL RACE TIME</span></div>
 <button id="startRace" class="primary start">START RACE</button>
 <button id="stopRace" class="danger start" style="margin-top:8px" hidden>STOP RACE</button>
-<div class="row between" style="margin-top:10px"><div class="stats"><div class="stat" id="activeCount">0 running</div><div class="stat" id="finishCount">0 finished</div></div><button class="soft small" id="resetRace">↻ Reset Race</button>
-<button class="soft small" id="undo">↶ Undo last tap</button></div>
+<div class="row between" style="margin-top:10px">
+  <div class="stats">
+    <div class="stat" id="activeCount">0 running</div>
+    <div class="stat" id="finishCount">0 finished</div>
+  </div>
+  <button class="soft small" id="undo">↶ Undo last tap</button>
+</div>
+<button class="soft small" id="resetRace" style="margin-top:10px">↻ Reset Race</button>
 </div>
 <div class="cols" id="activeColumns">
 <div id="girlsColumn"><div class="colhead girlhead">GIRLS <span id="girlCount"></span></div><div id="girlsActive"></div></div>
