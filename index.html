@@ -303,6 +303,7 @@ function updateClock(){
  let clock=document.getElementById('clock');
  if(!g||!clock)return;
  clock.textContent=fmt(elapsed(g));
+  clock.style.border='3px solid red';
 }
 setInterval(updateClock,50);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentGroup&&!document.getElementById('timing').classList.contains('hidden'))renderRace()});
 renderAll();
