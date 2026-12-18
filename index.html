@@ -298,8 +298,14 @@ function saveRunnerTimes(id,count,hasFinish){
  showToast('Runner times updated');
 }
   
-setInterval(()=>{if(currentGroup&&!document.getElementById('timing').classList.contains('hidden'))document.getElementById('clock').textContent=fmt(elapsed(group(currentGroup)))},100);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentGroup&&!document.getElementById('timing').classList.contains('hidden'))renderRace()});
+setInterval(()=>{
+ let g=group(currentGroup);
+ let clock=document.getElementById('clock');
+ let timing=document.getElementById('timing');
+ if(g&&clock&&timing&&!timing.classList.contains('hidden')){
+  clock.textContent=fmt(elapsed(g));
+ }
+},100);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentGroup&&!document.getElementById('timing').classList.contains('hidden'))renderRace()});
 renderAll();
 </script>
 <script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
