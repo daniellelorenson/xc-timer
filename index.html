@@ -203,7 +203,18 @@ document.getElementById('stopRace').onclick=()=>{
  renderRace();
  showToast('Race reset. Ready to start again.');
 };
- function recordTap(id){
+ function renderResults(){
+ let mid=document.getElementById('resultsMeet').value;
+ let gs=data.groups.filter(g=>g.meetId===mid);
+ document.getElementById('resultsList').innerHTML=gs.map(g=>{
+  let rows=groupAthletes(g).filter(a=>g.results?.[a.id]).map(a=>{
+   let r=g.results[a.id];
+   return `<div class="item"><div><b>${esc(a.last)}, ${esc(a.first)}</b><div class="muted">${a.gender==='F'?'Girls':'Boys'} · ${(r.splits||[]).map((s,i)=>esc(g.markers[i])+': '+fmt(s-g.startedAt)).join(' · ')}</div></div><b>${r.finishedAt?fmt(r.finishedAt-g.startedAt):'Still running'}</b></div>`;
+  }).join('');
+  return `<div style="margin-top:16px"><h3>${esc(g.name)}</h3>${rows||'<div class="empty">No recorded results.</div>'}</div>`;
+ }).join('')||'<div class="empty">No race groups for this meet yet.</div>';
+}
+  function recordTap(id){
  let g=group(currentGroup);if(!g?.startedAt)return showToast('Start the race clock first');
 if(g.pausedAt)return showToast('Resume the race clock before recording times');
  let a=athlete(id),r=g.results[id]||(g.results[id]={splits:[]});
