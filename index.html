@@ -66,7 +66,8 @@ label{display:block;font-size:13px;font-weight:700;color:#475569;margin:9px 0 5p
 <div class="clock"><strong id="clock">00:00.00</strong><span>OFFICIAL RACE TIME</span></div>
 <button id="startRace" class="primary start">START RACE</button>
 <button id="stopRace" class="danger start" style="margin-top:8px" hidden>STOP RACE</button>
-<div class="row between" style="margin-top:10px"><div class="stats"><div class="stat" id="activeCount">0 running</div><div class="stat" id="finishCount">0 finished</div></div><button class="soft small" id="undo">↶ Undo last tap</button></div>
+<div class="row between" style="margin-top:10px"><div class="stats"><div class="stat" id="activeCount">0 running</div><div class="stat" id="finishCount">0 finished</div></div><button class="soft small" id="resetRace">↻ Reset Race</button>
+<button class="soft small" id="undo">↶ Undo last tap</button></div>
 </div>
 <div class="cols" id="activeColumns">
 <div id="girlsColumn"><div class="colhead girlhead">GIRLS <span id="girlCount"></span></div><div id="girlsActive"></div></div>
@@ -180,6 +181,19 @@ document.getElementById('stopRace').onclick=()=>{
   g.pausedAt=Date.now();
   save();renderRace();showToast('Race clock paused');
  }
+};
+ document.getElementById('resetRace').onclick=()=>{
+ let g=group(currentGroup);
+ if(!g)return;
+ if(!confirm('Reset '+g.name+'? This will erase ALL split and finish times for this race.'))return;
+ g.startedAt=null;
+ g.pausedAt=null;
+ g.pausedMs=0;
+ g.results={};
+ undoStack=[];
+ save();
+ renderRace();
+ showToast('Race reset. Ready to start again.');
 };
  function recordTap(id){
  let g=group(currentGroup);if(!g?.startedAt)return showToast('Start the race clock first');
